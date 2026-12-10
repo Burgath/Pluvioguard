@@ -49,7 +49,7 @@ jobs:
           mkdir -p _site/data
           node scripts/atualizar-dados.mjs _site/data/weather.json
           cp index.html _site/index.html
-                    cp manifest.webmanifest sw.js icon-192.png icon-512.png maskable-512.png apple-touch-icon.png _site/
+          cp manifest.webmanifest sw.js icon-192.png icon-512.png maskable-512.png apple-touch-icon.png _site/
           if [ -f pro.html ]; then cp pro.html _site/pro.html; fi
           if [ -d data/bairros ]; then cp -r data/bairros _site/data/bairros; fi
       - uses: actions/configure-pages@v5
