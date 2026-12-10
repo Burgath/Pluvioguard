@@ -1,0 +1,20 @@
+{
+  "name": "PluvioGuard · Risco de alagamento no Sul",
+  "short_name": "PluvioGuard",
+  "description": "Temperatura, chance de chuva e risco de alagamento em tempo real no Paraná, Santa Catarina e Rio Grande do Sul.",
+  "lang": "pt-BR",
+  "start_url": "./?widget=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A2342",
+  "theme_color": "#0A2342",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Mapa completo", "url": "./?map=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
