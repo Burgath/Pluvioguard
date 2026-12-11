@@ -1,9 +1,9 @@
 name: Atualizar dados e publicar
 
 on:
-    schedule:
-    - cron: "11,26,41,56 * * * *"   # 4 tentativas por hora, fora dos minutos mais disputados   # só atualiza de fato se os dados no ar tiverem mais de 2h30; senão termina em segundos
-  workflow_dispatch:         # botão "Run workflow" para atualizar na hora
+  schedule:
+    - cron: "11,26,41,56 * * * *"
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -59,7 +59,7 @@ jobs:
           path: _site
       - id: deploy
         if: steps.fresco.outputs.pular != 'true'
-        continue-on-error: true   # falha passageira do GitHub ao achar o pacote; tentamos de novo abaixo
+        continue-on-error: true
         uses: actions/deploy-pages@v4
       - name: Esperar e tentar publicar de novo
         if: steps.fresco.outputs.pular != 'true' && steps.deploy.outcome == 'failure'
