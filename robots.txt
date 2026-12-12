@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://burgath.github.io/Pluvioguard/sitemap.xml
