@@ -1,0 +1,50 @@
+name: Previsão por estado (Brasil)
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # de hora em hora
+  workflow_dispatch:
+    inputs:
+      uf:
+        description: "Sigla de um estado para rodar só ele (vazio = todos)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previsao-brasil
+  cancel-in-progress: false
+
+jobs:
+  estados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 1        # um estado por vez, para não sobrecarregar a Open-Meteo e evitar conflito no git
+      fail-fast: false
+      matrix:
+        uf: [AC,AL,AP,AM,BA,CE,DF,ES,GO,MA,MT,MS,MG,PA,PB,PR,PE,PI,RJ,RN,RS,RO,RR,SC,SP,SE,TO]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pular se um estado específico foi pedido e não é este
+        if: github.event.inputs.uf != '' && github.event.inputs.uf != matrix.uf
+        run: echo "pulado"
+      - name: Gerar previsão do estado
+        if: github.event.inputs.uf == '' || github.event.inputs.uf == matrix.uf
+        run: node scripts/previsao-brasil.mjs "${{ matrix.uf }}"
+      - name: Gravar no repositório
+        if: github.event.inputs.uf == '' || github.event.inputs.uf == matrix.uf
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/previsao/${{ matrix.uf }}.json
+          if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
+          git commit -m "Previsão ${{ matrix.uf }} $(date -u +%Y-%m-%dT%H:%MZ)"
+          for t in 1 2 3; do
+            git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin HEAD:"$GITHUB_REF_NAME" && break
+            sleep 5
+          done
