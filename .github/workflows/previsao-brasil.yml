@@ -6,7 +6,6 @@ on:
       uf:
         description: "Sigla do estado (ex.: PR). Vazio = todos"
         required: false
-        default: "PR"
 
 permissions:
   contents: write
