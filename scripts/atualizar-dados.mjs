@@ -175,7 +175,7 @@ export async function gerarRelevo({ municipios, existente = {}, fetchImpl = fetc
 async function principal() {
   const aqui = path.dirname(fileURLToPath(import.meta.url));
   const saida = process.argv[2] || path.join(aqui, "..", "data", "weather.json");
-  const municipios = JSON.parse(await readFile(path.join(aqui, "..", "municipios.json"), "utf8"));
+  const municipios = JSON.parse(await readFile(path.join(aqui, "..", process.env.MUNICIPIOS || "municipios-brasil.json"), "utf8"));
   await mkdir(path.dirname(saida), { recursive: true });
   let dados;
   try {
