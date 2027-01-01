@@ -60,7 +60,7 @@ function desenharMunicipios(uf,nome){
     });
     info.textContent=nome+": "+lista.length+" municípios. Toque em um município para ver a previsão.";
     carregarPrevisao(uf);
-  });
+  }).catch(function(){info.textContent="Não consegui carregar os municípios de "+nome+". Verifique a conexão e tente de novo.";});
   voltar.style.display="inline-block";
   var ufPath=UFS.filter(function(u){return u[0]===uf;})[0];
   svg.setAttribute("viewBox",boxDe(ufPath[2]));
