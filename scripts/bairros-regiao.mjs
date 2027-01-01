@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gera data/bairros/<codigo-ibge>.json de TODOS os municípios de uma vez, a partir de um arquivo exportado do
+// Gera data/bairros/<UF>/<codigo-ibge>.json de TODOS os municípios de uma vez, a partir de um arquivo exportado do
 // OpenStreetMap (geojsonseq, um polígono por linha). Não usa o servidor Overpass (que bloqueia o GitHub).
 // Uso: node scripts/bairros-regiao.mjs <arquivo.geojsonseq> [pasta-de-saida]
 // Município com bairros já gravados é mantido. Município sem bairros no mapa recebe {"v":1,"b":[],"ok":1}.
@@ -9,6 +9,7 @@ import { createReadStream } from "node:fs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { ufDoCodigo } from "./uf.mjs";
 import path from "node:path";
 
 const TOL = 0.00015;
@@ -140,10 +141,10 @@ export async function processar(arq, saida, lista) {
     a.vistos.add(nome);
     a.b.push({ n: nome, r });
   });
-  await mkdir(saida, { recursive: true });
   const placar = { com: 0, vazio: 0, mantido: 0, ausente: 0 };
   for (const id of ids) {
-    const arq2 = path.join(saida, id + ".json");
+    await mkdir(path.join(saida, ufDoCodigo(id)), { recursive: true });
+    const arq2 = path.join(saida, ufDoCodigo(id), id + ".json");
     const a = porMuni.get(id);
     if (!a) { placar.ausente++; continue; }
     let atual = null; try { atual = JSON.parse(await readFile(arq2, "utf8")); } catch {}
