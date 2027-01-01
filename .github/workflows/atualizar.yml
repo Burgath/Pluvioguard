@@ -2,7 +2,7 @@ name: Atualizar dados e publicar
 
 on:
   schedule:
-    - cron: "11,26,41,56 * * * *"
+    - cron: "11 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,7 +35,7 @@ jobs:
             pular=$(node -e '
               fetch("https://burgath.github.io/Pluvioguard/data/weather.json?x="+Date.now())
                 .then(r=>r.json())
-                .then(j=>{const min=(Date.now()-new Date(j.updated).getTime())/60000;console.log(min<150?"true":"false")})
+                .then(j=>{const min=(Date.now()-new Date(j.updated).getTime())/60000;console.log(min<50?"true":"false")})
                 .catch(()=>console.log("false"))
             ' | tail -n 1)
           fi

@@ -26,8 +26,8 @@ import path from "node:path";
 
 const API = "https://api.open-meteo.com/v1/forecast";
 const TAMANHO_LOTE = 50;      // pontos da grade por chamada
-const GRADE = Number(process.env.GRADE_GRAUS) || 0.25; // municípios próximos (mesma célula de 0,25° ≈ 28 km) dividem uma consulta, para caber no limite gratuito da API
-const PAUSA_MS = 15000;       // espera entre lotes, para respeitar o limite por minuto da API
+const GRADE = Number(process.env.GRADE_GRAUS) || 0.5; // 0,5° ≈ 55 km: ~1.600 pontos (33 lotes) em vez de ~3.500 // municípios próximos (mesma célula de 0,25° ≈ 28 km) dividem uma consulta, para caber no limite gratuito da API
+const PAUSA_MS = 10000;       // espera entre lotes, para respeitar o limite por minuto da API
 const TENTATIVAS = 4;
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
