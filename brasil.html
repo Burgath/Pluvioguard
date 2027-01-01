@@ -12,11 +12,11 @@ h1{font-size:18px;margin:12px 0 4px}
 #info{color:var(--mut);margin:0 0 8px;min-height:1.4em}
 #voltar{display:none;margin:0 0 8px;padding:6px 12px;border:1px solid var(--mut);border-radius:8px;background:none;color:var(--fg)}
 svg{width:100%;height:auto;display:block}
-.uf{fill:var(--uf);stroke:var(--mut);stroke-width:.4;cursor:pointer}
+.uf{fill:var(--uf);stroke:var(--mut);stroke-width:3;cursor:pointer}
 .uf:hover{fill:var(--uf-h)}
-.mun{fill:var(--uf);stroke:var(--mut);stroke-width:.25;cursor:pointer}
+.mun{fill:var(--uf);stroke:var(--mut);stroke-width:1;cursor:pointer}
 .mun:hover{fill:var(--uf-h)}
-.cap{fill:var(--cap);stroke:var(--bg);stroke-width:.8}
+.cap{fill:var(--cap);stroke:var(--bg);stroke-width:4}
 .lbl{fill:var(--fg);font-size:9px;pointer-events:none}
 </style>
 </head>
@@ -43,17 +43,13 @@ function desenharEstados(){
     var t=el("title",{});t.textContent=u[1];p.appendChild(t);
   });
   CAP.forEach(function(c){
-    var m=el("circle",{cx:c.x,cy:c.y,r:7,class:"cap"});
+    var m=el("circle",{cx:c.x,cy:c.y,r:22,class:"cap"});
     var t=el("title",{});t.textContent=c.capital+" ("+c.uf+")";m.appendChild(t);
   });
 }
 function abrirEstado(uf,nome){
   info.textContent="Carregando "+nome+"…";
-  var s=document.createElement("script");
-  s.src="data/brasil/uf/"+uf+".js";
-  s.onload=function(){desenharMunicipios(uf,nome);};
-  s.onerror=function(){info.textContent="Não consegui carregar "+nome+".";};
-  document.head.appendChild(s);
+  desenharMunicipios(uf,nome);
 }
 function desenharMunicipios(uf,nome){
   limpar();

@@ -3,7 +3,8 @@ from shapely.geometry import shape, MultiPolygon, Polygon
 from shapely.ops import unary_union
 
 KX, LON0, LAT0, PADU = 88, -57.8, -22.4, 20
-TOL = 0.2  # unidades do mapa (~0,2 ≈ 200 m)
+TOL_UF = 0.2   # estados: detalhe maior não é necessário
+TOL_MUN = 0.03 # municípios: tolerância baixa, senão as formas colapsam em triângulos
 
 def to_xy(lon, lat):
     return (PADU + (lon - LON0) * KX, PADU + (LAT0 - lat) * 100)
@@ -49,7 +50,7 @@ ufs_out = []
 for sr, rec in zip(ufr.shapes(), ufr.records()):
     g = shape(sr.__geo_interface__)
     if not g.is_valid: g = g.buffer(0)
-    g = project(g.simplify(TOL, preserve_topology=True))
+    g = project(g.simplify(TOL_UF, preserve_topology=True))
     uf_cod[rec[0]] = rec[2]
     ufs_out.append([rec[2], rec[1], encode_rings(to_poly_list(g))])
 json.dump(ufs_out, open("/home/claude/gerado/ufs.json", "w"), ensure_ascii=False)
@@ -63,7 +64,7 @@ for sr, rec in zip(mr.shapes(), mr.records()):
     try:
         g = shape(sr.__geo_interface__)
         if not g.is_valid: g = g.buffer(0)
-        gp = project(g.simplify(TOL, preserve_topology=True))
+        gp = project(g.simplify(TOL_MUN, preserve_topology=True))
         rp = gp.representative_point()
         polys = to_poly_list(gp)
         enc = encode_rings(polys)
