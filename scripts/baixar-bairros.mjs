@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Baixa os limites dos bairros de cada município (OpenStreetMap, via Overpass) e grava um arquivo por município
-// em data/bairros/<codigo-ibge>.json. O site lê esses arquivos em vez de consultar o Overpass a cada visita.
+// em data/bairros/<UF>/<codigo-ibge>.json. O site lê esses arquivos em vez de consultar o Overpass a cada visita.
 // Uso: node scripts/baixar-bairros.mjs [pasta-de-saida]
 // Variáveis: PAUSA_MS (padrão 2000), TRABALHADORES (padrão 4), UF (só um estado), SO_CONTAR=1 (só conta os que faltam), MAX_MINUTOS (padrão 300: para sem erro e continua na próxima rodada),
 //            FORCAR=1 (baixa de novo mesmo os já existentes), LIMITE=N (só os N primeiros, para teste).
@@ -14,6 +14,7 @@
 import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { ufDoCodigo } from "./uf.mjs";
 
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const TOL = 0.00015; // simplificação (~17 m)
@@ -132,10 +133,9 @@ async function principal() {
   const trabalhadores = Number(process.env.TRABALHADORES) || 4; // 2 em cada servidor Overpass (cada um aceita 2 consultas ao mesmo tempo)
   const uf = (process.env.UF || "").toUpperCase(); // opcional: só um estado (PR, SC ou RS)
   const lista = JSON.parse(await readFile(path.join(aqui, "..", "municipios.json"), "utf8")).filter((m) => !uf || m.uf === uf).slice(0, Number(process.env.LIMITE) || undefined);
-  await mkdir(saida, { recursive: true });
   if (process.env.SO_CONTAR) { // só informa quantos municípios ainda não têm arquivo
     let faltam = 0;
-    for (const m of lista) if (!(await pronto(path.join(saida, m.id + ".json")))) faltam++;
+    for (const m of lista) if (!(await pronto(path.join(saida, ufDoCodigo(m.id), m.id + ".json")))) faltam++;
     console.log(faltam);
     return;
   }
@@ -146,7 +146,7 @@ async function principal() {
     while (!parar) {
       const m = lista[proximo++];
       if (!m) return;
-      const arq = path.join(saida, m.id + ".json");
+      const arq = path.join(saida, ufDoCodigo(m.id), m.id + ".json");
       if (!process.env.FORCAR && await pronto(arq)) { placar.pulado++; continue; }
       if (Date.now() - ini > limiteMs) { parar = true; console.log("Tempo máximo desta etapa atingido; ela continua na próxima."); return; }
       let dados = null;
