@@ -51,6 +51,9 @@ jobs:
           cp manifest.webmanifest sw.js icon-192.png icon-512.png maskable-512.png apple-touch-icon.png sitemap.xml robots.txt geo.js _site/
           if [ -f pro.html ]; then cp pro.html _site/pro.html; fi
           if [ -d data/bairros ]; then cp -r data/bairros _site/data/bairros; fi
+          if [ -f brasil.html ]; then cp brasil.html _site/brasil.html; fi
+          if [ -d data/brasil ]; then cp -r data/brasil _site/data/brasil; fi
+          if [ -d data/previsao ]; then cp -r data/previsao _site/data/previsao; fi
       - uses: actions/configure-pages@v5
         if: steps.fresco.outputs.pular != 'true'
       - uses: actions/upload-pages-artifact@v3
