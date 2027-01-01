@@ -1,0 +1,37 @@
+name: Previsão por estado (Brasil)
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previsao-brasil
+  cancel-in-progress: false
+
+jobs:
+  previsao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gerar previsão de todos os estados
+        run: |
+          for uf in AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO; do
+            node scripts/previsao-brasil.mjs "$uf" || echo "falhou: $uf"
+          done
+      - name: Gravar uma única vez
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/previsao
+          if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
+          git commit -m "Previsão por estado $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase -q origin "$GITHUB_REF_NAME"
+          git push -q origin HEAD:"$GITHUB_REF_NAME"
