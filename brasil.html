@@ -54,14 +54,32 @@ function abrirEstado(uf,nome){
 function desenharMunicipios(uf,nome){
   limpar();
   fetch("data/brasil/uf/"+uf+".json").then(function(r){return r.json();}).then(function(lista){
-    lista.forEach(function(m){var p=el("path",{d:dec(m[4]),class:"mun"});var t=el("title",{});t.textContent=m[1];p.appendChild(t);});
-    info.textContent=nome+": "+lista.length+" municípios. Toque em um município (previsão por município vem na próxima etapa).";
+    lista.forEach(function(m){
+      var p=el("path",{d:dec(m[4]),class:"mun","data-id":m[0]});var t=el("title",{});t.textContent=m[1];p.appendChild(t);
+      p.addEventListener("click",function(){mostrarMunicipio(uf,m);});
+    });
+    info.textContent=nome+": "+lista.length+" municípios. Toque em um município para ver a previsão.";
+    carregarPrevisao(uf);
   });
   voltar.style.display="inline-block";
   var ufPath=UFS.filter(function(u){return u[0]===uf;})[0];
   svg.setAttribute("viewBox",boxDe(ufPath[2]));
 }
 function boxDe(c){var n=dec(c).match(/-?\d+(?:\.\d+)?/g),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var i=0;i+1<n.length;i+=2){var x=+n[i],y=+n[i+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}var pad=30;return (x0-pad)+" "+(y0-pad)+" "+(x1-x0+2*pad)+" "+(y1-y0+2*pad);}
+
+var PREV={};
+function carregarPrevisao(uf){
+  if(PREV[uf]!==undefined) return;
+  PREV[uf]=null;
+  fetch("data/previsao/"+uf+".json").then(function(r){return r.ok?r.json():null;}).then(function(j){PREV[uf]=j;}).catch(function(){PREV[uf]=null;});
+}
+function mostrarMunicipio(uf,m){
+  var prev=PREV[uf]&&PREV[uf].m?PREV[uf].m[m[0]]:null;
+  var txt=m[1]+" ("+uf+"): ";
+  if(!prev){txt+="previsão indisponível no momento.";}
+  else{txt+="chuva na última hora "+(prev.n==null?"—":prev.n+" mm")+"; previsto nas próximas 24 h "+(prev.f==null?"—":prev.f+" mm")+"; chance de chuva "+(prev.p==null?"—":prev.p+"%")+"; temperatura "+(prev.t==null?"—":prev.t+" °C")+".";}
+  info.textContent=txt;
+}
 var VB_BRASIL="";
 voltar.addEventListener("click",function(){svg.setAttribute("viewBox",VB_BRASIL);desenharEstados();});
 // carrega contornos dos estados e capitais, depois desenha
