@@ -38,16 +38,21 @@ async function consultar(pontos) {
     forecast_days: "2",
     timezone: "auto",
   });
-  for (let tentativa = 1; tentativa <= 3; tentativa++) {
-    const r = await fetch(url);
-    if (r.ok) {
-      const j = await r.json();
-      return Array.isArray(j) ? j : [j];
+  // Repete em falhas de rede (timeout) e em limite de uso (429), com espera crescente.
+  for (let tentativa = 1; tentativa <= 5; tentativa++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      if (r.ok) {
+        const j = await r.json();
+        return Array.isArray(j) ? j : [j];
+      }
+      if (r.status !== 429) throw new Error("Open-Meteo respondeu " + r.status);
+    } catch (err) {
+      if (tentativa === 5) throw err;
     }
-    if (r.status === 429) await new Promise((res) => setTimeout(res, 30000 * tentativa));
-    else throw new Error("Open-Meteo respondeu " + r.status);
+    await new Promise((res) => setTimeout(res, 15000 * tentativa));
   }
-  throw new Error("Open-Meteo: limite de uso atingido após 3 tentativas");
+  throw new Error("Open-Meteo: sem resposta após 5 tentativas");
 }
 
 function resumir(resp) {
